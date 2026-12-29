@@ -1,0 +1,430 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 24px 28px;
+  position: relative;
+}
+
+.workspace-stage {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 3-Panel Showcase / Workspace Grid on Desktop */
+.screens-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.screens-grid.is-single {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+
+.screens-grid.is-single.is-wide {
+  grid-template-columns: minmax(0, 880px);
+}
+
+/* Individual Phone / App Card */
+.phone-screen-card {
+  position: relative;
+  border-radius: var(--radius-phone);
+  background: var(--surface-screen);
+  border: 3px solid var(--border-card);
+  box-shadow: var(--shadow-phone);
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  min-height: 740px;
+  max-height: 820px;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.phone-screen-card--elevated {
+  transform: translateY(-10px);
+}
+
+.phone-screen-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.phone-screen-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+/* Soft ambient inner glows matching the pastel backdrop of the design */
+.phone-screen-card::before {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(164, 152, 255, 0.24) 0%, rgba(164, 152, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.phone-screen-card::after {
+  content: '';
+  position: absolute;
+  bottom: -60px;
+  left: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(154, 210, 245, 0.22) 0%, rgba(154, 210, 245, 0) 70%);
+  pointer-events: none;
+}
+
+/* Toast feedback */
+.app-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  background: #1a1829;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1179px) {
+  .screens-grid {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+  }
+
+  .phone-screen-card--elevated {
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-shell {
+    padding: 10px 10px 88px;
+  }
+
+  .screens-grid,
+  .screens-grid.is-single,
+  .screens-grid.is-single.is-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .phone-screen-card {
+    border-radius: 28px;
+    min-height: calc(100dvh - 110px);
+    max-height: none;
+    padding: 16px 14px 18px;
+  }
+
+  .app-toast {
+    bottom: 94px;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+}
+
+/* Single-page section layout: no navbar, no bottom dock, no three-screen workspace. */
+.app-shell {
+  padding: 0;
+}
+
+
+.section-page {
+  max-width: none;
+  display: block;
+}
+
+.landing-section {
+  min-height: 100svh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+.section-page .phone-screen-card {
+  width: 100%;
+  max-width: 390px;
+  min-height: 844px;
+  max-height: none;
+  margin: 0 auto;
+  border-radius: 32px;
+}
+
+.section-page .dashboard-panel {
+  width: 100vw;
+  max-width: none;
+  min-height: 100svh;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+}
+
+.section-page .dashboard-panel .phone-screen-body {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px;
+  min-height: auto;
+  overflow: visible;
+}
+
+.section-page .dashboard-panel::before,
+.section-page .dashboard-panel::after,
+.chatbot-page .phone-screen-card::before,
+.chatbot-page .phone-screen-card::after {
+  display: none;
+}
+
+.section-page .phone-screen-body {
+  overflow-y: auto;
+}
+
+.section-page .dash-inline-dock {
+  display: none;
+}
+
+.section-page .screen-top-bar > .screen-circle-btn:first-child {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.chatbot-fab {
+  position: fixed !important;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  width: 56px;
+  height: 56px;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  color: #ffffff;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-accent);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 9999 !important;
+}
+
+.chatbot-fab:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+[data-theme='dark'] .chatbot-fab {
+  border-color: transparent;
+}
+
+/* Chatbot page: viewport-locked shell with fixed header + fixed composer */
+html:has(.chatbot-page),
+body:has(.chatbot-page) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#root:has(.chatbot-page) {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chatbot-page {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.chatbot-page-main {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.chatbot-page .phone-screen-card {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  min-height: 0;
+  max-height: none;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+}
+
+/* 74px top padding clears the fixed header (24 + 38 + 12) */
+.chatbot-page .phone-screen-body {
+  width: 100%;
+  max-width: 1180px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 74px 24px 24px;
+  overflow: hidden;
+}
+
+.chatbot-page .chat-body,
+.chatbot-page .tutor-body {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chatbot-page .screen-top-bar {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1180px, 100%);
+  margin: 0;
+  padding: 24px 24px 12px;
+  z-index: 110;
+}
+
+.chatbot-page .chat-feed {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chatbot-page .tutor-orb-stage {
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 120px;
+  justify-content: center;
+}
+
+
+.chatbot-page .tutor-panel .screen-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.chatbot-page .chat-panel .screen-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .landing-section {
+    min-height: 100svh;
+    padding: 0;
+  }
+
+  .section-page .phone-screen-card {
+    min-height: calc(100svh - 24px);
+    border-radius: 28px;
+  }
+
+  .section-page .dashboard-panel {
+    min-height: 100svh;
+    height: auto;
+    border-radius: 0;
+  }
+
+  .section-page .dashboard-panel .phone-screen-body {
+    max-width: none;
+    padding: 16px 14px 18px;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .chatbot-fab {
+    right: 16px;
+    bottom: 92px;
+    width: 56px;
+    height: 56px;
+  }
+
+  .chatbot-page-main {
+    padding: 0;
+  }
+
+  .chatbot-page .phone-screen-card {
+    height: 100%;
+    min-height: 0;
+    border-radius: 0;
+  }
+
+  /* 62px top padding clears the fixed header (12 + 38 + 12) */
+  .chatbot-page .phone-screen-body {
+    max-width: none;
+    padding: 62px 12px 12px;
+  }
+
+  .chatbot-page .screen-top-bar {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .chatbot-page .tutor-orb-stage {
+    padding-bottom: 112px;
+  }
+
+}
+
+/* Short landscape phones: shrink orb/greeting so it clears the fixed composer */
+@media (max-height: 500px) and (orientation: landscape) {
+  .chatbot-page .screen-top-bar {
+    padding: 12px 24px;
+  }
+
+  .chatbot-page .phone-screen-body {
+    padding: 62px 24px 12px;
+  }
+
+  .chatbot-page .tutor-orb-stage {
+    padding: 0 8px 112px;
+  }
+
+  .chatbot-page .tutor-orb-stage .ai-orb-wrap {
+    width: 96px !important;
+    height: 96px !important;
+  }
+
+  .chatbot-page .tutor-greeting-block {
+    margin-top: 8px;
+  }
+}

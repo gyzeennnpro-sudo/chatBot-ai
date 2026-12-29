@@ -1,0 +1,100 @@
+.ai-orb-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  padding: 0;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ai-orb-wrap.is-interactive {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ai-orb-wrap.is-interactive:hover {
+  transform: scale(1.04);
+}
+
+.ai-orb-wrap.is-interactive:active {
+  transform: scale(0.97);
+}
+
+.ai-orb-aura {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(139, 109, 247, 0.28) 0%,
+    rgba(104, 178, 255, 0.16) 45%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  filter: blur(8px);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.ai-orb-wrap.is-listening .ai-orb-aura {
+  transform: scale(1.22);
+  background: radial-gradient(
+    circle,
+    rgba(124, 93, 250, 0.42) 0%,
+    rgba(96, 198, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0) 75%
+  );
+}
+
+.ai-orb-core {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 32% 28%,
+    #f6f7ff 0%,
+    #c6d8ff 24%,
+    #8eb5ff 52%,
+    #8b84ee 78%,
+    #c6b2f2 100%
+  );
+  box-shadow:
+    inset -10px -14px 26px rgba(96, 82, 196, 0.35),
+    inset 10px 10px 24px rgba(255, 255, 255, 0.85),
+    0 18px 36px rgba(105, 118, 210, 0.28);
+}
+
+.ai-orb-swirl {
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 20deg,
+    rgba(255, 189, 178, 0.55) 0deg,
+    rgba(130, 178, 255, 0.25) 95deg,
+    rgba(255, 255, 255, 0.65) 170deg,
+    rgba(139, 109, 247, 0.45) 265deg,
+    rgba(255, 189, 178, 0.55) 360deg
+  );
+  filter: blur(12px);
+  mix-blend-mode: screen;
+}
+
+.ai-orb-highlight {
+  position: absolute;
+  top: 10%;
+  left: 14%;
+  width: 48%;
+  height: 30%;
+  border-radius: 50%;
+  transform: rotate(-22deg);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  pointer-events: none;
+}

@@ -1,0 +1,197 @@
+.composer-container {
+  position: relative;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.composer-container--fixed {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: min(1132px, calc(100vw - 48px));
+  z-index: 120;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.composer-enhance-popover {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--surface-card-solid);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: var(--shadow-phone);
+  z-index: 20;
+}
+
+.composer-enhance-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.composer-enhance-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.composer-chip-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 999px;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.composer-chip-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.composer-credit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 8px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-bottom: none;
+  border-radius: 18px 18px 0 0;
+}
+
+[data-theme='dark'] .composer-credit-row {
+  background: rgba(39, 38, 64, 0.6);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.composer-credit-label {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.composer-credit-label strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.composer-upgrade-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  border-radius: 8px;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.composer-upgrade-btn:hover {
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.composer-input-card {
+  background: var(--surface-card-solid);
+  border: 1px solid var(--border-card);
+  border-radius: 20px;
+  padding: 12px 12px 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.composer-textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  padding: 0 2px;
+}
+
+.composer-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.composer-tools-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.composer-tool-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.composer-tool-btn:hover,
+.composer-tool-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.composer-tool-btn.is-recording {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.4);
+  transform: scale(1.06);
+}
+
+.composer-send-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent-gradient);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(124, 93, 250, 0.3);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.composer-send-btn:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.04);
+}
+
+@media (max-width: 767px) {
+  .composer-container--fixed {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 24px);
+    padding: 0;
+    border-radius: 0;
+  }
+}
+
+.composer-send-btn:disabled {
+  opacity: 0.45;
+}
