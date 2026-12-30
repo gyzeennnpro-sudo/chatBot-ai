@@ -18,6 +18,12 @@
   box-shadow: none;
 }
 
+@media (min-width: 768px) {
+  .composer-container--fixed .prompt-bar {
+    width: min(560px, 100%);
+  }
+}
+
 .composer-enhance-popover {
   position: absolute;
   bottom: calc(100% + 6px);

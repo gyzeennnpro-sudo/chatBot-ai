@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import AiOrb from './AiOrb';
+import ChatMessageText from './ChatMessageText';
 import PromptComposer from './PromptComposer';
 import UserAvatar from './UserAvatar';
 import '../style/SmartChatPanel.css';
@@ -129,8 +130,30 @@ export default function SmartChatPanel({ onBack }) {
                 )}
 
                 <div className="chat-bubble-col">
-                  <div className={`chat-bubble ${isAi ? 'chat-bubble-ai' : 'chat-bubble-user'}`}>
-                    <p>{msg.text}</p>
+                  <div
+                    className={`chat-bubble ${isAi ? 'chat-bubble-ai' : 'chat-bubble-user'}${
+                      msg.attachments?.length ? ' has-attachments' : ''
+                    }`}
+                  >
+                    {msg.attachments?.length > 0 && (
+                      <div className="chat-bubble-attachments">
+                        {msg.attachments.map((attachment) => (
+                          <img
+                            key={attachment.id || attachment.name}
+                            className="chat-bubble-image"
+                            src={attachment.dataUrl}
+                            alt={attachment.name || 'Lampiran gambar'}
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    {msg.text &&
+                      (isAi ? (
+                        <ChatMessageText text={msg.text} />
+                      ) : (
+                        <p className="chat-text">{msg.text}</p>
+                      ))}
                   </div>
 
                   {isAi && (

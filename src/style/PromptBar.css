@@ -38,7 +38,7 @@
   outline: 0;
   background: transparent;
   color: var(--prompt-bar-color);
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.45;
   padding: 4px 6px 8px;
 }
@@ -303,40 +303,74 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 4px 0 10px;
+  padding: 2px 2px 10px;
 }
 
 .prompt-bar-attachment-card {
-  width: 92px;
-  height: 72px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 8px;
-  box-sizing: border-box;
-  border: 2px solid #7c5dfa !important;
+  position: relative;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  overflow: hidden;
   border-radius: 12px;
+  border: 1px solid var(--border-subtle);
   background: var(--surface-muted);
-  color: var(--text-primary);
-  box-shadow: 0 5px 14px rgba(42, 36, 78, 0.08);
+  box-shadow: 0 4px 12px rgba(42, 36, 78, 0.1);
 }
 
 [data-theme='dark'] .prompt-bar-attachment-card {
-  border-color: #a78bfa !important;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-.prompt-bar-attachment-icon {
-  font-size: 1.1rem;
+.prompt-bar-attachment-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
 }
 
-.prompt-bar-attachment-name {
+.prompt-bar-attachment-thumb {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.68rem;
-  font-weight: 600;
+  height: 100%;
+  object-fit: cover;
+}
+
+.prompt-bar-attachment-remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(20, 18, 38, 0.74);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.prompt-bar-attachment-remove:hover {
+  background: rgba(20, 18, 38, 0.92);
+}
+
+@media (min-width: 768px) {
+  .prompt-bar-model-pill,
+  .prompt-bar-effort-static {
+    font-size: 0.94rem;
+  }
+
+  .prompt-bar-menu button strong {
+    font-size: 0.86rem;
+  }
+
+  .prompt-bar-menu button small {
+    font-size: 0.73rem;
+  }
 }
 
 .prompt-bar-settings {

@@ -7,6 +7,7 @@ import {
   USER_PROFILE,
 } from '../config/learningData';
 import { requestAiTutorReply } from '../lib/aiClient';
+import { resolveModelKey } from '../config/aiModels';
 import { formatCurrentTime } from '../utils/chatSimulator';
 
 const AppStateContext = createContext();
@@ -23,7 +24,7 @@ export function AppStateProvider({ children }) {
   const [credits, setCredits] = useState(USER_PROFILE.credits);
   const [messages, setMessages] = useState([]);
   const [selectedAiModel, setSelectedAiModel] = useState(
-    () => localStorage.getItem('kane-ai-model') || 'gemini-2.5-flash',
+    () => resolveModelKey(localStorage.getItem('kane-ai-model')),
   );
   const [isAiTyping, setIsAiTyping] = useState(false);
   const [orbListening, setOrbListening] = useState(false);
@@ -67,13 +68,18 @@ export function AppStateProvider({ children }) {
 
   const sendMessage = useCallback(
     async (rawText, options = {}) => {
-      const text = rawText.trim();
-      if (!text || isAiTyping) return;
+      const text = typeof rawText === 'string' ? rawText.trim() : '';
+      const attachments = Array.isArray(options.attachments)
+        ? options.attachments
+            .filter((item) => item && typeof item.dataUrl === 'string')
+            .slice(0, 4)
+        : [];
+      if ((!text && attachments.length === 0) || isAiTyping) return false;
 
       if (credits <= 0) {
         setUpgradeOpen(true);
         showToast('Credits depleted. Upgrade to continue practicing.');
-        return;
+        return false;
       }
 
       const userMsg = {
@@ -81,6 +87,7 @@ export function AppStateProvider({ children }) {
         sender: 'user',
         text,
         timestamp: formatCurrentTime(),
+        ...(attachments.length ? { attachments } : {}),
       };
 
       setMessages((prev) => [...prev, userMsg]);
@@ -101,12 +108,14 @@ export function AppStateProvider({ children }) {
       const history = messages.map((item) => ({
         sender: item.sender,
         text: item.text,
+        attachments: item.attachments,
       }));
       const result = await requestAiTutorReply({
         prompt: text,
+        attachments,
         mode: options.mode || 'chat',
         history,
-        modelOverride: options.modelOverride || selectedAiModel,
+        modelOverride: resolveModelKey(options.modelOverride || selectedAiModel),
         signal: options.signal,
       });
 
@@ -132,6 +141,7 @@ export function AppStateProvider({ children }) {
         });
         setIsAiTyping(false);
       }, 650);
+      return true;
     },
     [credits, desktopView, isAiTyping, messages, selectedAiModel, showToast],
   );
@@ -153,10 +163,10 @@ export function AppStateProvider({ children }) {
       const prevUser = [...messages.slice(0, targetIndex)].reverse().find((item) => item.sender === 'user');
       if (!prevUser) return;
       const result = await requestAiTutorReply({
-        prompt: `Regenerate your previous answer to this user message: ${prevUser.text}`,
+        prompt: 'Tolong buat ulang jawabanmu untuk pesan terakhir pengguna dengan gaya yang tetap ramah, singkat, dan dalam Bahasa Indonesia.',
         mode: 'chat',
         history: messages.slice(0, targetIndex),
-        modelOverride: selectedAiModel,
+        modelOverride: resolveModelKey(selectedAiModel),
       });
       if (!result.ok) {
         showToast(result.message || 'AI request failed.');

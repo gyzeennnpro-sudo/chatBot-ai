@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 4px 2px 145px;
+  padding: 6px 2px 148px;
 }
 
 .chat-row {
@@ -34,7 +34,7 @@
 }
 
 .chat-bubble-col {
-  max-width: 82%;
+  max-width: min(84%, 760px);
   display: flex;
   flex-direction: column;
 }
@@ -42,13 +42,58 @@
 .chat-bubble {
   padding: 11px 14px;
   border-radius: 18px;
-  font-size: 0.78rem;
-  line-height: 1.48;
+  font-size: 0.92rem;
+  line-height: 1.55;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .chat-bubble p {
   margin: 0;
+}
+
+.chat-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.chat-bubble strong {
+  font-weight: 700;
+}
+
+.chat-bubble code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(124, 93, 250, 0.12);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.chat-bubble-user code {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.chat-bubble-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.chat-bubble-attachments:last-child {
+  margin-bottom: 0;
+}
+
+.chat-bubble-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: clamp(132px, 46vw, 200px);
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(124, 93, 250, 0.1);
 }
 
 .chat-bubble-ai {
@@ -125,6 +170,35 @@
 
 .typing-dot:nth-child(3) {
   animation-delay: 0.32s;
+}
+
+@media (min-width: 768px) {
+  .chat-feed {
+    gap: 16px;
+    padding: 8px 4px 150px;
+  }
+
+  .chat-bubble {
+    padding: 12px 16px;
+    font-size: 0.98rem;
+    line-height: 1.58;
+  }
+
+  .chat-action-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .chat-action-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .chat-bubble {
+    font-size: 1.02rem;
+  }
 }
 
 @keyframes chatDotPulse {

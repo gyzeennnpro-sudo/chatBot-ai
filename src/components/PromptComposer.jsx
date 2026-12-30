@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Attachment01Icon } from '@hugeicons/core-free-icons';
+import { AI_MODELS } from '../config/aiModels';
 import { useAppState } from '../context/AppStateContext';
 import PromptBar from './PromptBar';
 import '../style/PromptComposer.css';
@@ -16,6 +17,7 @@ export default function PromptComposer({
   const {
     isAiTyping,
     sendMessage,
+    showToast,
     selectedAiModel,
     updateSelectedAiModel,
   } = useAppState();
@@ -25,9 +27,10 @@ export default function PromptComposer({
     if (trigger === 'enter') onEnterSubmit?.();
     else onSubmit?.();
     controllerRef.current = new AbortController();
-    await sendMessage(text, {
+    return sendMessage(text, {
       focusChatOnMobile,
       mode,
+      attachments: options?.attachments || [],
       modelOverride: options.model.key,
       signal: controllerRef.current.signal,
     });
@@ -46,16 +49,12 @@ export default function PromptComposer({
             attach: true,
           },
         ]}
-        models={[
-          { key: 'gemini-3-flash-preview', name: 'Gemini 3', fullName: 'Gemini 3 Flash Preview', tag: 'Preview' },
-          { key: 'gemini-2.5-flash', name: 'Gemini 2.5', fullName: 'Gemini 2.5 Flash', tag: 'Flagship' },
-          { key: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Lite', fullName: 'Gemini 2.5 Flash Lite', tag: 'Fast' },
-          { key: 'gemini-flash-latest', name: 'Gemini Latest', fullName: 'Gemini Flash Latest', tag: 'Latest' },
-        ]}
+        models={AI_MODELS}
         busy={isAiTyping}
         onSend={handleSend}
         onStop={() => controllerRef.current?.abort()}
         onAttach={() => {}}
+        onError={(message) => showToast(message)}
         onDictate={async () => {
           await new Promise((resolve) => window.setTimeout(resolve, 1100));
           return 'Yesterday I visited a museum with my classmates.';

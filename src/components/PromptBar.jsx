@@ -3,10 +3,19 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Add01Icon,
   ArrowUp02Icon,
+  Cancel01Icon,
   ChevronDownIcon,
+  Image01Icon,
   Mic01Icon,
   StopIcon,
 } from '@hugeicons/core-free-icons';
+import {
+  MAX_ATTACHMENTS,
+  MAX_ATTACHMENT_BYTES,
+  MAX_TOTAL_ATTACHMENT_BYTES,
+  isImageFile,
+  prepareImageAttachment,
+} from '../lib/imageAttachment';
 import '../style/PromptBar.css';
 
 export default function PromptBar({
@@ -19,6 +28,7 @@ export default function PromptBar({
   onSend,
   onStop,
   onAttach,
+  onError,
   onDictate,
   onModelChange,
   selectedModel,
@@ -44,12 +54,17 @@ export default function PromptBar({
 
   const submit = async (trigger) => {
     const text = value.trim();
-    if (!text || busy) return;
+    if ((!text && attachments.length === 0) || busy) return;
     const model = selectedModelData || { key: modelKey, name: modelKey };
-    await onSend?.(text, { attachments, model, effort: 'High' }, trigger);
+    const outgoing = attachments;
     setValue('');
     setAttachments([]);
     setMenu(null);
+    const accepted = await onSend?.(text, { attachments: outgoing, model, effort: 'High' }, trigger);
+    if (accepted === false) {
+      setValue((current) => current || text);
+      setAttachments((current) => (current.length ? current : outgoing));
+    }
   };
 
   const handleKeyDown = (event) => {
@@ -59,10 +74,61 @@ export default function PromptBar({
     }
   };
 
-  const handleFile = (event) => {
+  const handleFile = async (event) => {
     const files = Array.from(event.target.files || []);
-    setAttachments((prev) => [...prev, ...files]);
     event.target.value = '';
+    if (!files.length) return;
+
+    const slots = MAX_ATTACHMENTS - attachments.length;
+    if (slots <= 0) {
+      onError?.(`You can attach up to ${MAX_ATTACHMENTS} images per message.`);
+      return;
+    }
+
+    let totalBytes = attachments.reduce((sum, item) => sum + (item.size || 0), 0);
+    const accepted = [];
+    let skippedType = 0;
+    let skippedSize = 0;
+    let skippedLimit = 0;
+
+    for (const file of files) {
+      if (accepted.length >= slots) {
+        skippedLimit += 1;
+        continue;
+      }
+      if (!isImageFile(file)) {
+        skippedType += 1;
+        continue;
+      }
+      if (
+        file.size > MAX_ATTACHMENT_BYTES ||
+        totalBytes + file.size > MAX_TOTAL_ATTACHMENT_BYTES
+      ) {
+        skippedSize += 1;
+        continue;
+      }
+      totalBytes += file.size;
+      accepted.push(file);
+    }
+
+    if (skippedType) onError?.('Only image files can be attached.');
+    if (skippedSize) onError?.('Image is too large (max 15 MB each, 30 MB total).');
+    if (skippedLimit) onError?.(`You can attach up to ${MAX_ATTACHMENTS} images per message.`);
+    if (!accepted.length) return;
+
+    const results = await Promise.allSettled(accepted.map(prepareImageAttachment));
+    const loaded = results
+      .filter((result) => result.status === 'fulfilled')
+      .map((result) => result.value);
+    if (!loaded.length) {
+      onError?.('Could not read that image. Try picking it again.');
+      return;
+    }
+    setAttachments((prev) => [...prev, ...loaded].slice(0, MAX_ATTACHMENTS));
+  };
+
+  const removeAttachment = (id) => {
+    setAttachments((prev) => prev.filter((item) => item.id !== id));
   };
 
   const handleDictate = async () => {
@@ -108,11 +174,32 @@ export default function PromptBar({
       )}
 
       {attachments.length > 0 && (
-        <div className="prompt-bar-attachments">
-          {attachments.map((file, index) => (
-            <div key={`${file.name}-${index}`} className="prompt-bar-attachment-card">
-              <span className="prompt-bar-attachment-icon">📎</span>
-              <span className="prompt-bar-attachment-name">{file.name}</span>
+        <div className="prompt-bar-attachments" aria-label="Lampiran gambar">
+          {attachments.map((file) => (
+            <div
+              key={file.id}
+              className="prompt-bar-attachment-card"
+              title={file.name}
+            >
+              <span className="prompt-bar-attachment-fallback" aria-hidden="true">
+                <HugeiconsIcon icon={Image01Icon} size={20} strokeWidth={1.8} />
+              </span>
+              <img
+                className="prompt-bar-attachment-thumb"
+                src={file.dataUrl}
+                alt={file.name}
+                onError={(event) => {
+                  event.currentTarget.style.display = 'none';
+                }}
+              />
+              <button
+                type="button"
+                className="prompt-bar-attachment-remove"
+                onClick={() => removeAttachment(file.id)}
+                aria-label={`Remove ${file.name}`}
+              >
+                <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={2.4} />
+              </button>
             </div>
           ))}
         </div>
@@ -179,7 +266,7 @@ export default function PromptBar({
             <button
               type="button"
               className="prompt-bar-send"
-              disabled={!value.trim()}
+              disabled={!value.trim() && attachments.length === 0}
               onClick={() => submit('click')}
               aria-label="Send message"
             >
@@ -192,6 +279,7 @@ export default function PromptBar({
       <input
         ref={fileRef}
         type="file"
+        accept="image/*"
         multiple
         hidden
         onChange={handleFile}

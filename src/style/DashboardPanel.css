@@ -398,3 +398,58 @@
     display: none;
   }
 }
+
+/* Landing dashboard spans a full page on tablet/desktop, so scale typography to match */
+@media (min-width: 768px) {
+  .section-page .dashboard-panel .dash-greeting {
+    font-size: 0.86rem;
+  }
+
+  .section-page .dashboard-panel .dash-username {
+    font-size: 1.12rem;
+  }
+
+  .section-page .dashboard-panel .daily-goal-title {
+    font-size: 1.08rem;
+  }
+
+  .section-page .dashboard-panel .daily-goal-meta {
+    font-size: 0.88rem;
+  }
+
+  .section-page .dashboard-panel .daily-goal-quote {
+    font-size: 0.84rem;
+  }
+
+  .section-page .dashboard-panel .dash-section-head h3 {
+    font-size: 1.08rem;
+  }
+
+  .section-page .dashboard-panel .dash-see-all-btn {
+    font-size: 0.86rem;
+  }
+
+  .section-page .dashboard-panel .practice-title {
+    font-size: 0.92rem;
+  }
+
+  .section-page .dashboard-panel .practice-duration {
+    font-size: 0.86rem;
+  }
+
+  .section-page .dashboard-panel .continue-title {
+    font-size: 1rem;
+  }
+
+  .section-page .dashboard-panel .continue-lesson {
+    font-size: 0.84rem;
+  }
+
+  .section-page .dashboard-panel .continue-pct {
+    font-size: 0.86rem;
+  }
+
+  .section-page .dashboard-panel .dash-inline-pill-btn {
+    font-size: 0.84rem;
+  }
+}
