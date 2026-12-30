@@ -224,7 +224,7 @@ export default function SmartChatPanel({ onBack }) {
           )}
         </div>
 
-        <PromptComposer placeholder="Ask anything about your learning..." mode="chat" fixed hideCredits />
+        <PromptComposer placeholder="Tanya apa saja..." mode="chat" fixed hideCredits />
       </div>
     </section>
   );

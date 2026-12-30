@@ -117,7 +117,7 @@ export default function TutorPanel({
 
         {/* Bottom Credit + Prompt Input */}
         <PromptComposer
-          placeholder="Ask anything about your learning..."
+          placeholder="Tanya apa saja ..."
           focusChatOnMobile
           mode="tutor"
           onSubmit={onPromptSubmit}

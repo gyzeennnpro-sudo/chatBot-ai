@@ -46,6 +46,7 @@
 .prompt-bar textarea::placeholder {
   color: var(--text-muted);
   opacity: 1;
+  font-size: 0.9rem;
 }
 
 .prompt-bar-toolbar {
@@ -63,7 +64,7 @@
 }
 
 .prompt-bar-left {
-  gap: 8px;
+  gap: 10px;
 }
 
 .prompt-bar-right {
@@ -110,7 +111,7 @@
   color: var(--prompt-bar-color);
   font-family: var(--font-display);
   font-size: 0.88rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
@@ -256,10 +257,14 @@
 
 .prompt-bar-check {
   color: var(--accent-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 @media (max-width: 767px) {
+  .prompt-bar textarea::placeholder {
+    font-size: 0.8rem;
+  }
+
   .prompt-bar {
     padding: 12px 10px 8px;
   }
@@ -269,18 +274,18 @@
   }
 
   .prompt-bar-left {
-    gap: 4px;
+    gap: 15px;
   }
 
   .prompt-bar-model-pill {
     max-width: 112px;
     padding: 0 6px;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
   }
 
   .prompt-bar-effort-static {
     padding: 0 6px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
 
   .prompt-bar-add,
@@ -361,7 +366,8 @@
 @media (min-width: 768px) {
   .prompt-bar-model-pill,
   .prompt-bar-effort-static {
-    font-size: 0.94rem;
+    font-size: 0.8rem;
+    margin-left: 4px;
   }
 
   .prompt-bar-menu button strong {

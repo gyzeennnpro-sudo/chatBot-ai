@@ -7,7 +7,7 @@ import PromptBar from './PromptBar';
 import '../style/PromptComposer.css';
 
 export default function PromptComposer({
-  placeholder = 'Ask anything about your learning...',
+  placeholder = 'Ask anything...',
   focusChatOnMobile = false,
   mode = 'chat',
   onSubmit,
@@ -36,6 +36,54 @@ export default function PromptComposer({
     });
   };
 
+  const handleDictate = () =>
+    new Promise((resolve) => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Browser ini belum mendukung pengenalan suara.');
+        resolve(undefined);
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      let settled = false;
+      const finish = (transcript) => {
+        if (settled) return;
+        settled = true;
+        resolve(transcript);
+      };
+
+      recognition.lang = 'id-ID';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onresult = (event) => {
+        finish(event.results[0]?.[0]?.transcript?.trim());
+      };
+      recognition.onerror = (event) => {
+        const messages = {
+          'not-allowed': 'Izin mikrofon ditolak. Aktifkan izin mic untuk situs ini.',
+          'service-not-allowed': 'Layanan pengenalan suara tidak diizinkan browser.',
+          'audio-capture': 'Mikrofon tidak ditemukan atau sedang digunakan aplikasi lain.',
+          'no-speech': 'Suara tidak terdeteksi. Coba bicara lagi.',
+          network: 'Pengenalan suara membutuhkan koneksi internet.',
+        };
+        showToast(messages[event.error] || 'Pengenalan suara gagal. Coba lagi.');
+        finish(undefined);
+      };
+      recognition.onnomatch = () => {
+        showToast('Ucapan tidak dikenali. Coba bicara lebih jelas.');
+        finish(undefined);
+      };
+      recognition.onend = () => finish(undefined);
+
+      try {
+        recognition.start();
+      } catch {
+        showToast('Tidak bisa memulai mikrofon. Periksa izin mic browser.');
+        finish(undefined);
+      }
+    });
+
   const composer = (
     <div className={`composer-container ${fixed ? 'composer-container--fixed' : ''}`}>
       <PromptBar
@@ -55,10 +103,7 @@ export default function PromptComposer({
         onStop={() => controllerRef.current?.abort()}
         onAttach={() => {}}
         onError={(message) => showToast(message)}
-        onDictate={async () => {
-          await new Promise((resolve) => window.setTimeout(resolve, 1100));
-          return 'Yesterday I visited a museum with my classmates.';
-        }}
+        onDictate={handleDictate}
         onModelChange={updateSelectedAiModel}
         selectedModel={selectedAiModel}
         background="var(--surface-card-solid)"

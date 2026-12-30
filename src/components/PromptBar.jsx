@@ -45,12 +45,32 @@ export default function PromptBar({
   const [menu, setMenu] = useState(null);
   const [modelKey, setModelKey] = useState(selectedModel || models[0]?.key || '');
   const fileRef = useRef(null);
+  const modelMenuRef = useRef(null);
+  const modelButtonRef = useRef(null);
 
   const selectedModelData = models.find((item) => item.key === modelKey) || models[0];
 
   useEffect(() => {
     if (selectedModel) setModelKey(selectedModel);
   }, [selectedModel]);
+
+  useEffect(() => {
+    if (menu !== 'models') return undefined;
+
+    const handleOutsidePointerDown = (event) => {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        !modelMenuRef.current?.contains(target) &&
+        !modelButtonRef.current?.contains(target)
+      ) {
+        setMenu(null);
+      }
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () => document.removeEventListener('pointerdown', handleOutsidePointerDown);
+  }, [menu]);
 
   const submit = async (trigger) => {
     const text = value.trim();
@@ -150,7 +170,7 @@ export default function PromptBar({
   return (
     <div className="prompt-bar" style={style}>
       {menu && (
-        <div className="prompt-bar-menu">
+        <div className="prompt-bar-menu" ref={modelMenuRef}>
           {menu === 'models' &&
             models.map((item) => (
               <button
@@ -229,6 +249,7 @@ export default function PromptBar({
           <button
             type="button"
             className="prompt-bar-model-pill"
+            ref={modelButtonRef}
             onClick={() => setMenu(menu === 'models' ? null : 'models')}
             aria-label="Select AI model"
             aria-haspopup="listbox"
@@ -240,7 +261,6 @@ export default function PromptBar({
             <HugeiconsIcon icon={ChevronDownIcon} size={14} strokeWidth={2} />
           </button>
 
-          <span className="prompt-bar-effort-static">High</span>
         </div>
 
         <div className="prompt-bar-right">
