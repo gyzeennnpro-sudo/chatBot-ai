@@ -5,7 +5,7 @@ export default function AiOrb({
   listening = false,
   interactive = false,
   onClick,
-  ariaLabel = 'Texmaco Ai Orb',
+  ariaLabel = 'Orb AI MediTalk',
 }) {
   const Tag = interactive ? 'button' : 'div';
 

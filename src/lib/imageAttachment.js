@@ -39,7 +39,7 @@ function readAsDataUrl(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(reader.error || new Error('Unable to read image'));
+    reader.onerror = () => reject(reader.error || new Error('Gambar tidak dapat dibaca.'));
     reader.readAsDataURL(blob);
   });
 }
@@ -54,7 +54,7 @@ function loadImageElement(file) {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Unable to decode image'));
+      reject(new Error('Gambar tidak dapat diproses.'));
     };
     img.src = url;
   });
@@ -63,7 +63,7 @@ function loadImageElement(file) {
 async function encodeDownscaledJpeg(img) {
   const width = img.naturalWidth || img.width;
   const height = img.naturalHeight || img.height;
-  if (!width || !height) throw new Error('Empty image');
+  if (!width || !height) throw new Error('Gambar kosong.');
 
   const scale = Math.min(1, MAX_EDGE_PX / Math.max(width, height));
   const canvas = document.createElement('canvas');
@@ -71,7 +71,7 @@ async function encodeDownscaledJpeg(img) {
   canvas.height = Math.max(1, Math.round(height * scale));
 
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas is not available');
+  if (!ctx) throw new Error('Fitur pemrosesan gambar tidak tersedia di browser ini.');
   // White backdrop keeps transparent PNGs readable once encoded as JPEG.
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -82,7 +82,7 @@ async function encodeDownscaledJpeg(img) {
   const blob = await new Promise((resolve) => {
     canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY);
   });
-  if (!blob) throw new Error('Unable to encode image');
+  if (!blob) throw new Error('Gambar tidak dapat diubah ke format yang diperlukan.');
   return blob;
 }
 
@@ -123,7 +123,7 @@ export async function prepareImageAttachment(file) {
     }
   }
 
-  if (!mimeType) throw new Error('Unsupported image type');
+  if (!mimeType) throw new Error('Jenis gambar tidak didukung.');
 
   const dataUrl = await readAsDataUrl(blob);
   return {

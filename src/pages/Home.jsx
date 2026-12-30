@@ -5,10 +5,12 @@ import Modals from '../components/Modals';
 import SmartChatPanel from '../components/SmartChatPanel';
 import TutorPanel from '../components/TutorPanel';
 import { useAppState } from '../context/AppStateContext';
+import { useLanguage } from '../context/LanguageContext';
 import useTutorAnimations from '../hooks/useTutorAnimations';
 
 export default function Home() {
   const { toast, resetConversation } = useAppState();
+  const { t } = useLanguage();
   const stageRef = useRef(null);
   const [page, setPage] = useState(() =>
     window.location.hash === '#ai' ? 'chatbot' : 'landing',
@@ -31,6 +33,11 @@ export default function Home() {
     setPage('chatbot');
   };
 
+  const openAiConversation = () => {
+    window.history.pushState({ kaneAi: true }, '', '#ai');
+    setPage('conversation');
+  };
+
   const closeAiPage = () => {
     if (window.history.state?.kaneAi) {
       window.history.back();
@@ -39,6 +46,10 @@ export default function Home() {
     setPage('landing');
   };
 
+  const startConversation = () => {
+    resetConversation();
+    setPage('conversation');
+  };
 
   if (page === 'chatbot' || page === 'conversation') {
     return (
@@ -49,16 +60,13 @@ export default function Home() {
           ) : (
             <TutorPanel
               onBack={closeAiPage}
-              onPromptSubmit={() => {
-                resetConversation();
-                setPage('conversation');
-              }}
-              onEnterSubmit={resetConversation}
+              onPromptSubmit={startConversation}
+              onEnterSubmit={startConversation}
               hideOptions={false}
             />
           )}
         </main>
-        <Modals />
+        <Modals onOpenAiConversation={openAiConversation} />
         {toast && (
           <div className="app-toast" role="status" aria-live="polite">
             {toast.message}
@@ -72,12 +80,12 @@ export default function Home() {
     <>
       <div className="app-shell">
         <main className="workspace-stage section-page" ref={stageRef}>
-          <section className="landing-section" aria-label="Dashboard section">
+          <section className="landing-section" aria-label={t('Bagian dasbor')}>
             <DashboardPanel />
           </section>
         </main>
 
-        <Modals />
+        <Modals onOpenAiConversation={openAiConversation} />
 
         {toast && (
           <div className="app-toast" role="status" aria-live="polite">
@@ -89,8 +97,8 @@ export default function Home() {
         type="button"
         className="chatbot-fab"
         onClick={openAiPage}
-        aria-label="Open chatbot page"
-        title="Open Chatbot"
+        aria-label={t('Buka halaman obrolan')}
+        title={t('Buka obrolan')}
       >
         <Sparkles size={22} strokeWidth={2.1} aria-hidden="true" />
       </button>

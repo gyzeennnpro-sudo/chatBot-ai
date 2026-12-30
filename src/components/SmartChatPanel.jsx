@@ -9,6 +9,7 @@ import {
   ThumbsUp,
 } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
+import { useLanguage } from '../context/LanguageContext';
 import AiOrb from './AiOrb';
 import ChatMessageText from './ChatMessageText';
 import PromptComposer from './PromptComposer';
@@ -23,11 +24,11 @@ export default function SmartChatPanel({ onBack }) {
     toggleMessageReaction,
     regenerateAiMessage,
     resetConversation,
-    setEnvModalOpen,
     showToast,
     selectedAiModel,
     updateSelectedAiModel,
   } = useAppState();
+  const { t } = useLanguage();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const feedRef = useRef(null);
@@ -57,14 +58,14 @@ export default function SmartChatPanel({ onBack }) {
   const handleCopy = async (text) => {
     try {
       await navigator.clipboard.writeText(text);
-      showToast('Copied message to clipboard');
+      showToast(t('Pesan disalin ke papan klip.'));
     } catch {
-      showToast('Copied preview text');
+      showToast(t('Teks pratinjau disalin.'));
     }
   };
 
   return (
-    <section className="phone-screen-card chat-panel" aria-label="Smart Chat">
+    <section className="phone-screen-card chat-panel" aria-label={t('Obrolan Cerdas')}>
       <div className="phone-screen-body chat-body">
         {/* Top Screen Bar */}
         <header className="screen-top-bar">
@@ -72,19 +73,19 @@ export default function SmartChatPanel({ onBack }) {
             type="button"
             className="screen-circle-btn"
             onClick={onBack || (() => navigateScreen('tutor'))}
-            aria-label="Back to Kane AI Tutor"
+            aria-label={t('Kembali ke Tutor AI MediTalk')}
           >
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
 
-          <h2 className="screen-title">Kane AI Tutor</h2>
+          <h2 className="screen-title">{t('MediTalk AI')}</h2>
 
           <div className="screen-more-wrap">
             <button
               type="button"
               className="screen-circle-btn"
               onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label="Chat options"
+              aria-label={t('Opsi obrolan')}
               aria-expanded={menuOpen}
             >
               <MoreVertical size={17} aria-hidden="true" />
@@ -97,20 +98,10 @@ export default function SmartChatPanel({ onBack }) {
                   role="menuitem"
                   onClick={() => {
                     setMenuOpen(false);
-                    resetConversation();
+                    resetConversation({ notify: true });
                   }}
                 >
-                  Reset Conversation
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setEnvModalOpen(true);
-                  }}
-                >
-                  API Key (.env) Status
+                  {t('Hapus percakapan')}
                 </button>
               </div>
             )}
@@ -142,7 +133,7 @@ export default function SmartChatPanel({ onBack }) {
                             key={attachment.id || attachment.name}
                             className="chat-bubble-image"
                             src={attachment.dataUrl}
-                            alt={attachment.name || 'Lampiran gambar'}
+                            alt={attachment.name || t('Lampiran gambar')}
                           />
                         ))}
                       </div>
@@ -163,8 +154,8 @@ export default function SmartChatPanel({ onBack }) {
                           type="button"
                           className="chat-action-icon"
                           onClick={() => handleCopy(msg.text)}
-                          aria-label="Copy message"
-                          title="Copy"
+                          aria-label={t('Salin pesan')}
+                          title={t('Salin')}
                         >
                           <Copy size={13} aria-hidden="true" />
                         </button>
@@ -172,8 +163,8 @@ export default function SmartChatPanel({ onBack }) {
                           type="button"
                           className={`chat-action-icon ${msg.liked === 'up' ? 'is-active' : ''}`}
                           onClick={() => toggleMessageReaction(msg.id, 'up')}
-                          aria-label="Helpful response"
-                          title="Helpful"
+                          aria-label={t('Respons membantu')}
+                          title={t('Membantu')}
                         >
                           <ThumbsUp size={13} aria-hidden="true" />
                         </button>
@@ -181,8 +172,8 @@ export default function SmartChatPanel({ onBack }) {
                           type="button"
                           className={`chat-action-icon ${msg.liked === 'down' ? 'is-active' : ''}`}
                           onClick={() => toggleMessageReaction(msg.id, 'down')}
-                          aria-label="Needs improvement"
-                          title="Needs improvement"
+                          aria-label={t('Respons perlu diperbaiki')}
+                          title={t('Perlu diperbaiki')}
                         >
                           <ThumbsDown size={13} aria-hidden="true" />
                         </button>
@@ -192,8 +183,8 @@ export default function SmartChatPanel({ onBack }) {
                         type="button"
                         className="chat-action-icon"
                         onClick={() => regenerateAiMessage(msg.id)}
-                        aria-label="Regenerate response"
-                        title="Regenerate"
+                        aria-label={t('Buat ulang respons')}
+                        title={t('Buat ulang')}
                       >
                         <RefreshCw size={13} aria-hidden="true" />
                       </button>
@@ -211,11 +202,14 @@ export default function SmartChatPanel({ onBack }) {
           })}
 
           {isAiTyping && (
-            <div className="chat-row is-ai">
+            <div className="chat-row is-ai is-typing">
               <div className="chat-avatar-slot">
                 <AiOrb size={28} listening />
               </div>
-              <div className="chat-bubble chat-bubble-ai chat-typing-bubble" aria-label="AI is typing">
+              <div
+                className="chat-bubble chat-bubble-ai chat-typing-bubble"
+                aria-label={t('AI sedang mengetik')}
+              >
                 <span className="typing-dot" />
                 <span className="typing-dot" />
                 <span className="typing-dot" />
@@ -224,7 +218,7 @@ export default function SmartChatPanel({ onBack }) {
           )}
         </div>
 
-        <PromptComposer placeholder="Tanya apa saja..." mode="chat" fixed hideCredits />
+        <PromptComposer placeholder={t('Tanya apa saja...')} mode="chat" fixed hideCredits />
       </div>
     </section>
   );

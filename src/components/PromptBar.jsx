@@ -16,10 +16,11 @@ import {
   isImageFile,
   prepareImageAttachment,
 } from '../lib/imageAttachment';
+import { useLanguage } from '../context/LanguageContext';
 import '../style/PromptBar.css';
 
 export default function PromptBar({
-  placeholder = 'Ask anything',
+  placeholder = 'Tanya apa saja',
   sources = [],
   commands = [],
   models = [],
@@ -40,19 +41,30 @@ export default function PromptBar({
   radius = 22,
   maxRows = 5,
 }) {
-  const [value, setValue] = useState('');
+  const { t } = useLanguage();
+  const [hasText, setHasText] = useState(false);
   const [attachments, setAttachments] = useState([]);
   const [menu, setMenu] = useState(null);
   const [modelKey, setModelKey] = useState(selectedModel || models[0]?.key || '');
+  const textareaRef = useRef(null);
   const fileRef = useRef(null);
   const modelMenuRef = useRef(null);
   const modelButtonRef = useRef(null);
+  const hasTextRef = useRef(false);
 
   const selectedModelData = models.find((item) => item.key === modelKey) || models[0];
 
   useEffect(() => {
     if (selectedModel) setModelKey(selectedModel);
   }, [selectedModel]);
+
+  const syncHasText = (text) => {
+    const nextHasText = Boolean(text.trim());
+    if (hasTextRef.current !== nextHasText) {
+      hasTextRef.current = nextHasText;
+      setHasText(nextHasText);
+    }
+  };
 
   useEffect(() => {
     if (menu !== 'models') return undefined;
@@ -73,16 +85,20 @@ export default function PromptBar({
   }, [menu]);
 
   const submit = async (trigger) => {
-    const text = value.trim();
+    const text = textareaRef.current?.value.trim() || '';
     if ((!text && attachments.length === 0) || busy) return;
     const model = selectedModelData || { key: modelKey, name: modelKey };
     const outgoing = attachments;
-    setValue('');
+    if (textareaRef.current) textareaRef.current.value = '';
+    syncHasText('');
     setAttachments([]);
     setMenu(null);
     const accepted = await onSend?.(text, { attachments: outgoing, model, effort: 'High' }, trigger);
     if (accepted === false) {
-      setValue((current) => current || text);
+      if (textareaRef.current && !textareaRef.current.value.trim()) {
+        textareaRef.current.value = text;
+        syncHasText(text);
+      }
       setAttachments((current) => (current.length ? current : outgoing));
     }
   };
@@ -101,7 +117,7 @@ export default function PromptBar({
 
     const slots = MAX_ATTACHMENTS - attachments.length;
     if (slots <= 0) {
-      onError?.(`You can attach up to ${MAX_ATTACHMENTS} images per message.`);
+      onError?.(t('Kamu dapat melampirkan maksimal {count} gambar per pesan.', { count: MAX_ATTACHMENTS }));
       return;
     }
 
@@ -131,9 +147,11 @@ export default function PromptBar({
       accepted.push(file);
     }
 
-    if (skippedType) onError?.('Only image files can be attached.');
-    if (skippedSize) onError?.('Image is too large (max 15 MB each, 30 MB total).');
-    if (skippedLimit) onError?.(`You can attach up to ${MAX_ATTACHMENTS} images per message.`);
+    if (skippedType)     onError?.(t('Hanya file gambar yang dapat dilampirkan.'));
+    if (skippedSize) onError?.(t('Ukuran gambar terlalu besar (maksimal 15 MB per gambar, total 30 MB).'));
+    if (skippedLimit) {
+    onError?.(t('Kamu dapat melampirkan maksimal {count} gambar per pesan.', { count: MAX_ATTACHMENTS }));
+    }
     if (!accepted.length) return;
 
     const results = await Promise.allSettled(accepted.map(prepareImageAttachment));
@@ -141,7 +159,7 @@ export default function PromptBar({
       .filter((result) => result.status === 'fulfilled')
       .map((result) => result.value);
     if (!loaded.length) {
-      onError?.('Could not read that image. Try picking it again.');
+      onError?.(t('Gambar tidak dapat dibaca. Coba pilih ulang.'));
       return;
     }
     setAttachments((prev) => [...prev, ...loaded].slice(0, MAX_ATTACHMENTS));
@@ -153,8 +171,9 @@ export default function PromptBar({
 
   const handleDictate = async () => {
     const dictated = await onDictate?.();
-    if (typeof dictated === 'string') {
-      setValue(dictated);
+    if (typeof dictated === 'string' && textareaRef.current) {
+      textareaRef.current.value = dictated;
+      syncHasText(dictated);
     }
   };
 
@@ -184,8 +203,8 @@ export default function PromptBar({
                 }}
               >
                 <span>
-                  <strong>{item.fullName || item.name}</strong>
-                  {item.tag && <small>{item.tag}</small>}
+                  <strong>{t(item.fullName || item.name)}</strong>
+                  {item.tag && <small>{t(item.tag)}</small>}
                 </span>
                 {item.key === modelKey && <span className="prompt-bar-check">✓</span>}
               </button>
@@ -194,7 +213,7 @@ export default function PromptBar({
       )}
 
       {attachments.length > 0 && (
-        <div className="prompt-bar-attachments" aria-label="Lampiran gambar">
+        <div className="prompt-bar-attachments" aria-label={t('Lampiran gambar')}>
           {attachments.map((file) => (
             <div
               key={file.id}
@@ -216,7 +235,7 @@ export default function PromptBar({
                 type="button"
                 className="prompt-bar-attachment-remove"
                 onClick={() => removeAttachment(file.id)}
-                aria-label={`Remove ${file.name}`}
+                aria-label={t('Hapus {name}', { name: file.name })}
               >
                 <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={2.4} />
               </button>
@@ -226,12 +245,15 @@ export default function PromptBar({
       )}
 
       <textarea
+        ref={textareaRef}
         rows={1}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
+        autoCapitalize="sentences"
+        autoCorrect="off"
+        onChange={(event) => syncHasText(event.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        aria-label={placeholder}
+        placeholder={t(placeholder)}
+        aria-label={t(placeholder)}
+        spellCheck={false}
         style={{ maxHeight: `${maxRows * 24}px` }}
       />
 
@@ -241,7 +263,7 @@ export default function PromptBar({
             type="button"
             className="prompt-bar-add"
             onClick={() => fileRef.current?.click()}
-            aria-label="Attach files"
+            aria-label={t('Lampirkan file')}
           >
             <HugeiconsIcon icon={Add01Icon} size={18} strokeWidth={2} />
           </button>
@@ -251,12 +273,12 @@ export default function PromptBar({
             className="prompt-bar-model-pill"
             ref={modelButtonRef}
             onClick={() => setMenu(menu === 'models' ? null : 'models')}
-            aria-label="Select AI model"
+            aria-label={t('Pilih model AI')}
             aria-haspopup="listbox"
             aria-expanded={menu === 'models'}
           >
             <span className="prompt-bar-model-name">
-              {selectedModelData?.name || modelKey}
+              {t(selectedModelData?.name || modelKey)}
             </span>
             <HugeiconsIcon icon={ChevronDownIcon} size={14} strokeWidth={2} />
           </button>
@@ -264,21 +286,12 @@ export default function PromptBar({
         </div>
 
         <div className="prompt-bar-right">
-          <button
-            type="button"
-            className="prompt-bar-mic"
-            onClick={handleDictate}
-            aria-label="Dictate"
-          >
-            <HugeiconsIcon icon={Mic01Icon} size={18} strokeWidth={2} />
-          </button>
-
           {busy ? (
             <button
               type="button"
               className="prompt-bar-send"
               onClick={onStop}
-              aria-label="Stop response"
+              aria-label={t('Hentikan respons')}
             >
               <HugeiconsIcon icon={StopIcon} size={16} strokeWidth={2} />
             </button>
@@ -286,9 +299,9 @@ export default function PromptBar({
             <button
               type="button"
               className="prompt-bar-send"
-              disabled={!value.trim() && attachments.length === 0}
+              disabled={!hasText && attachments.length === 0}
               onClick={() => submit('click')}
-              aria-label="Send message"
+              aria-label={t('Kirim pesan')}
             >
               <HugeiconsIcon icon={ArrowUp02Icon} size={18} strokeWidth={2} />
             </button>

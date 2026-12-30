@@ -1,3 +1,8 @@
+.dashboard-panel {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .dash-header {
   display: flex;
   align-items: center;
@@ -13,6 +18,37 @@
   gap: 11px;
 }
 
+.dash-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dash-language-toggle {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border-card);
+  border-radius: 50%;
+  background: var(--surface-card-solid);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+  font: 700 0.68rem var(--font-display);
+  cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.dash-language-toggle:hover {
+  transform: translateY(-1px);
+  color: var(--accent-primary);
+  border-color: rgba(124, 93, 250, 0.35);
+}
+
+.dash-language-toggle:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
 .dash-greeting {
   display: block;
   font-size: 0.72rem;
@@ -24,7 +60,7 @@
   margin: 1px 0 0;
   font-family: var(--font-display);
   font-size: 0.96rem;
-  font-weight: 700;
+  font-weight: 650;
   color: var(--text-primary);
 }
 
@@ -74,7 +110,7 @@
   background: var(--surface-card);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-card);
-  padding: 16px 14px 16px 16px;
+  padding: 4px 14px 4px 16px;
   box-shadow: var(--shadow-card);
   margin-bottom: 18px;
 }
@@ -121,6 +157,7 @@
   height: 100%;
   border-radius: 999px;
   background: var(--accent-gradient);
+  transition: width 0.45s ease;
 }
 
 .daily-goal-quote {
@@ -156,10 +193,14 @@
 .dash-see-all-btn {
   border: none;
   background: transparent;
+  width: 112px;
+  flex-shrink: 0;
   padding: 2px 4px;
   font-size: 0.76rem;
   font-weight: 600;
   color: var(--text-secondary);
+  text-align: right;
+  white-space: nowrap;
   transition: color 0.18s ease;
 }
 
@@ -269,6 +310,13 @@
   transform: translateY(-2px);
 }
 
+.continue-course-thumbnail {
+  flex-shrink: 0;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 4px 12px rgba(32, 41, 79, 0.12);
+}
+
 .continue-info {
   flex: 1;
   min-width: 0;
@@ -333,6 +381,7 @@
   height: 100%;
   border-radius: 999px;
   background: var(--accent-gradient);
+  transition: width 0.45s ease;
 }
 
 .continue-pct {

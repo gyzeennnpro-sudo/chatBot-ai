@@ -18,7 +18,7 @@ function renderInline(text) {
     } else if (token.startsWith('`')) {
       nodes.push(<code key={key}>{token.slice(1, -1)}</code>);
     } else {
-      nodes.push(<em key={key}>{token.slice(1, -1)}</em>);
+      nodes.push(<strong key={key}>{token.slice(1, -1)}</strong>);
     }
     lastIndex = match.index + token.length;
   }
@@ -30,5 +30,54 @@ function renderInline(text) {
 }
 
 export default function ChatMessageText({ text }) {
-  return <p className="chat-text">{renderInline(String(text || ''))}</p>;
+  const blocks = [];
+  let paragraphLines = [];
+  let listItems = [];
+
+  const flushParagraph = () => {
+    if (!paragraphLines.length) return;
+    blocks.push({ type: 'paragraph', text: paragraphLines.join('\n') });
+    paragraphLines = [];
+  };
+
+  const flushList = () => {
+    if (!listItems.length) return;
+    blocks.push({ type: 'list', items: listItems });
+    listItems = [];
+  };
+
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const bullet = /^\s*[-*•]\s+(.+)$/.exec(line);
+    if (bullet) {
+      flushParagraph();
+      listItems.push(bullet[1]);
+    } else if (line.trim() && listItems.length) {
+      listItems[listItems.length - 1] += ` ${line.trim()}`;
+    } else {
+      flushList();
+      if (line.trim()) paragraphLines.push(line);
+      else flushParagraph();
+    }
+  }
+
+  flushList();
+  flushParagraph();
+
+  return (
+    <div className="chat-text-content">
+      {blocks.map((block, index) =>
+        block.type === 'list' ? (
+          <ul className="chat-text-list" key={`list-${index}`}>
+            {block.items.map((item, itemIndex) => (
+              <li key={`item-${itemIndex}`}>{renderInline(item)}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="chat-text" key={`paragraph-${index}`}>
+            {renderInline(block.text)}
+          </p>
+        ),
+      )}
+    </div>
+  );
 }

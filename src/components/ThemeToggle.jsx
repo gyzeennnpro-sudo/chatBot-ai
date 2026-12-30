@@ -399,7 +399,7 @@ function Spinner({ ref, className, variant, size, label, children, appearance = 
     const pointed = variant === "point", still = pointed ? point : star;
     const caption = label ??
         props["data-label"];
-    return (<span ref={attach} role="status" aria-label={caption || "Working"} data-slot="spinner" data-part="root" data-appearance={appearance} data-paused={paused || undefined} data-animated={active || undefined} className={cn(SpinnerVariants({ variant, size }), className)} {...props}>
+    return (<span ref={attach} role="status" aria-label={caption || "Sedang memuat"} data-slot="spinner" data-part="root" data-appearance={appearance} data-paused={paused || undefined} data-animated={active || undefined} className={cn(SpinnerVariants({ variant, size }), className)} {...props}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         {appearance === "bloom" ? (<>
             <motion.g initial={{ rotate: 0 }} animate={{ rotate: active ? [0, 360] : 0 }} transition={active
@@ -1814,22 +1814,22 @@ function applyTheme(mode, quiet = false, root, options = {}) {
         reveal.finish();
     }
 }
-const sun = "M12 5C15.866 5 19 8.134 19 12C19 15.866 15.866 19 12 19C8.134 19 5 15.866 5 12C5 8.134 8.134 5 12 5Z";
+const sun = "M16 12C16 14.2 14.2 16 12 16C9.8 16 8 14.2 8 12C8 9.8 9.8 8 12 8C14.2 8 16 9.8 16 12Z";
 const moon = "M18.9 15.2C17.2 19.3 12.9 21.2 8.8 19.4C4.7 17.6 2.7 13 4.4 8.8C5.4 6.2 7.7 4.3 10.4 3.8C8.1 10.4 12.3 16.8 18.9 15.2Z";
 /** Controlled theme switch: the application owns persistence and the theme scope. */
 function ThemeToggleImpl({ mode, onModeChange, showLabel = true, label, responsive = false, className, onClick, ...props }) {
     const { quiet } = useChoreography();
     const dark = mode === "dark";
     const iconTransition = { duration: quiet ? 0 : .55, ease: [.22, 1, .36, 1] };
-    return <Button variant="ghost" size="sm" data-label={showLabel ? "visible" : "hidden"} data-responsive={responsive} data-morph="none" data-tier="pill" data-lobes="0" data-depth="0" data-asym="0" role="switch" aria-checked={dark} aria-label="Dark appearance" title={`Switch to ${dark ? "light" : "dark"} theme`} className={cn("v-theme-toggle", className)} onClick={event => { onClick?.(event); if (!event.defaultPrevented)
+    return <Button variant="ghost" size="sm" data-label={showLabel ? "visible" : "hidden"} data-responsive={responsive} data-morph="none" data-tier="pill" data-lobes="0" data-depth="0" data-asym="0" role="switch" aria-checked={dark} aria-label={dark ? "Mode gelap aktif" : "Mode terang aktif"} title={`Beralih ke tema ${dark ? "terang" : "gelap"}`} className={cn("v-theme-toggle", className)} onClick={event => { onClick?.(event); if (!event.defaultPrevented)
         onModeChange(dark ? "light" : "dark", rememberThemeOrigin(event.currentTarget)); }} {...props} data-slot="theme-toggle">
-    <svg data-slot="theme-toggle-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true" focusable="false">
+    <svg data-slot="theme-toggle-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true" focusable="false">
       <motion.g initial={false} animate={{ rotate: dark ? 45 : 0 }} transition={iconTransition} style={{ transformOrigin: "12px 12px" }}>
         {Array.from({ length: 8 }, (_, i) => <motion.path key={i} d="M12 1.5V3" transform={`rotate(${i * 45} 12 12)`} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" initial={false} animate={{ pathLength: dark ? 0 : 1, opacity: dark ? 0 : 1 }} transition={{ duration: quiet ? 0 : .28, delay: quiet ? 0 : i * .012, ease: [.22, 1, .36, 1] }}/>)}
       </motion.g>
-      <motion.path initial={false} d={dark ? moon : sun} animate={{ d: dark ? moon : sun, rotate: dark ? -12 : 0 }} transition={iconTransition} fill="currentColor" style={{ transformOrigin: "12px 12px" }}/>
+      <motion.path initial={false} d={dark ? moon : sun} animate={{ d: dark ? moon : sun, rotate: dark ? -12 : 0 }} transition={iconTransition} fill={dark ? "currentColor" : "none"} stroke={dark ? "none" : "currentColor"} strokeWidth={dark ? 0 : 1.6} style={{ transformOrigin: "12px 12px" }}/>
     </svg>
-    {showLabel && <span className="v-theme-toggle__label">{label ?? (dark ? "Dark" : "Light")}</span>}
+    {showLabel && <span className="v-theme-toggle__label">{label ?? (dark ? "Gelap" : "Terang")}</span>}
   </Button>;
 }
 export function ThemeToggle(props) {

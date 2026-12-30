@@ -98,3 +98,14 @@
   );
   pointer-events: none;
 }
+
+@media (max-width: 767px) {
+  html:has(.prompt-bar textarea:focus) .ai-orb-aura {
+    filter: blur(4px);
+  }
+
+  html:has(.prompt-bar textarea:focus) .ai-orb-swirl {
+    filter: blur(6px);
+    mix-blend-mode: normal;
+  }
+}

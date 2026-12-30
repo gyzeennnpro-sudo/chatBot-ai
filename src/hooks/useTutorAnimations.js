@@ -19,14 +19,13 @@ export default function useTutorAnimations(scopeRef, dependencyKey) {
       if (panels.length) {
         gsap.fromTo(
           panels,
-          { autoAlpha: 0, y: 26, scale: 0.98 },
+          { autoAlpha: 0, y: 10 },
           {
             autoAlpha: 1,
             y: 0,
-            scale: 1,
-            duration: 0.65,
-            stagger: 0.1,
-            ease: 'power3.out',
+            duration: 0.4,
+            stagger: 0.06,
+            ease: 'power2.out',
             clearProps: 'transform',
           },
         );
@@ -36,13 +35,13 @@ export default function useTutorAnimations(scopeRef, dependencyKey) {
       if (cards.length) {
         gsap.fromTo(
           cards,
-          { autoAlpha: 0, y: 14 },
+          { autoAlpha: 0, y: 8 },
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.45,
-            stagger: 0.045,
-            delay: 0.15,
+            duration: 0.35,
+            stagger: 0.035,
+            delay: 0.08,
             ease: 'power2.out',
             clearProps: 'transform',
           },
@@ -51,15 +50,16 @@ export default function useTutorAnimations(scopeRef, dependencyKey) {
 
       const progressFills = scope.querySelectorAll('[data-gsap-progress]');
       progressFills.forEach((bar) => {
-        const targetWidth = bar.getAttribute('data-gsap-progress') || '0%';
         gsap.fromTo(
           bar,
-          { width: '0%' },
+          { scaleX: 0 },
           {
-            width: targetWidth,
-            duration: 0.9,
-            delay: 0.25,
-            ease: 'power3.out',
+            scaleX: 1,
+            transformOrigin: 'left center',
+            duration: 0.65,
+            delay: 0.12,
+            ease: 'power2.out',
+            clearProps: 'transform',
           },
         );
       });
@@ -76,6 +76,7 @@ export default function useTutorAnimations(scopeRef, dependencyKey) {
             duration: 0.95,
             delay: 0.25,
             ease: 'power3.out',
+            clearProps: 'strokeDashoffset',
           },
         );
       });
@@ -83,9 +84,8 @@ export default function useTutorAnimations(scopeRef, dependencyKey) {
       const mascot = scope.querySelector('.goal-robot-float');
       if (mascot) {
         gsap.to(mascot, {
-          y: -5,
-          rotation: 1.5,
-          duration: 2.2,
+          y: -4,
+          duration: 3.2,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',

@@ -67,6 +67,7 @@
   font-weight: 600;
   padding: 8px 10px;
   border-radius: 10px;
+  font-size: 0.8rem;
 }
 
 .screen-dropdown-menu button:hover {
@@ -103,6 +104,7 @@
   text-align: center;
   padding: 20px 8px 18px;
   flex: 1;
+  margin-bottom: 50px;
 }
 
 .tutor-greeting-block {
@@ -119,8 +121,8 @@
 .tutor-headline {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.32rem;
-  font-weight: 800;
+  font-size: 1.02rem;
+  font-weight: 600;
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
@@ -196,17 +198,22 @@
     font-size: 1.12rem;
   }
 
+  .chatbot-page .tutor-orb-stage .ai-orb-wrap {
+    width: 128px !important;
+    height: 128px !important;
+  }
+
   .chatbot-page .tutor-greeting-block {
-    margin-top: 26px;
+    margin-top: 22px;
   }
 
   .chatbot-page .tutor-hello {
-    margin-bottom: 8px;
-    font-size: 1.12rem;
+    margin-bottom: 6px;
+    font-size: 1rem;
   }
 
   .chatbot-page .tutor-headline {
-    font-size: 1.72rem;
+    font-size: 1.3rem;
   }
 
   .screen-dropdown-menu button {
@@ -215,11 +222,7 @@
 }
 
 @media (min-width: 1200px) {
-  .chatbot-page .tutor-hello {
-    font-size: 1.2rem;
-  }
-
   .chatbot-page .tutor-headline {
-    font-size: 1.9rem;
+    font-size: 1.45rem;
   }
 }

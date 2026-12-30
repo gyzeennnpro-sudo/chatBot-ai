@@ -2,22 +2,24 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { KeyRound, LayoutGrid, Moon, Sparkles, Sun } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { isAiConfigured } from '../lib/aiClient';
 import AiOrb from './AiOrb';
 import '../style/Navbar.css';
 
 const DESKTOP_TABS = [
-  { id: 'workspace', label: 'All Screens' },
-  { id: 'home', label: 'Dashboard' },
-  { id: 'tutor', label: 'Kane AI Tutor' },
-  { id: 'chat', label: 'Smart Chat' },
-  { id: 'lessons', label: 'Lessons' },
+  { id: 'workspace', label: 'Semua Tampilan' },
+  { id: 'home', label: 'Dasbor' },
+  { id: 'tutor', label: 'Tutor AI MediTalk' },
+  { id: 'chat', label: 'Obrolan Cerdas' },
+  { id: 'lessons', label: 'Materi' },
 ];
 
 export default function Navbar() {
   const { desktopView, openFocusedView, credits, setUpgradeOpen, setEnvModalOpen } = useAppState();
   const { theme, toggleTheme } = useTheme();
+  const { t } = useLanguage();
   const navRef = useRef(null);
 
   useEffect(() => {
@@ -43,15 +45,15 @@ export default function Navbar() {
           type="button"
           className="top-nav-brand"
           onClick={() => openFocusedView('workspace')}
-          aria-label="Reset to All Screens Workspace"
+          aria-label={t('Kembali ke semua tampilan')}
         >
           <AiOrb size={30} />
           <span className="top-nav-brand-text">
-            <strong>Kane</strong> AI Tutor
+            <strong>MediTalk</strong> {t('Tutor AI')}
           </span>
         </button>
 
-        <nav className="top-nav-links" aria-label="Workspace Views">
+        <nav className="top-nav-links" aria-label={t('Pilihan tampilan')}>
           {DESKTOP_TABS.map((tab) => {
             const isActive = desktopView === tab.id;
             return (
@@ -62,7 +64,7 @@ export default function Navbar() {
                 onClick={() => openFocusedView(tab.id)}
               >
                 {tab.id === 'workspace' && <LayoutGrid size={15} aria-hidden="true" />}
-                <span>{tab.label}</span>
+                <span>{t(tab.label)}</span>
                 {isActive && <span className="top-nav-pill" aria-hidden="true" />}
               </button>
             );
@@ -74,28 +76,28 @@ export default function Navbar() {
             type="button"
             className={`env-status-btn ${isAiConfigured ? 'is-configured' : ''}`}
             onClick={() => setEnvModalOpen(true)}
-            title="AI API Configuration (.env)"
+            title={t('Konfigurasi API AI (.env)')}
           >
             <KeyRound size={14} aria-hidden="true" />
-            <span>{isAiConfigured ? 'AI Key Ready' : '.env Preview'}</span>
+            <span>{t(isAiConfigured ? 'Kunci API siap' : 'Pratinjau .env')}</span>
           </button>
 
           <button
             type="button"
             className="credits-chip-btn"
             onClick={() => setUpgradeOpen(true)}
-            title="Manage Learning Credits"
+            title={t('Kelola kredit belajar')}
           >
             <Sparkles size={14} aria-hidden="true" />
-            <span>{credits} Credits</span>
+            <span>{t('{count} kredit', { count: credits })}</span>
           </button>
 
           <button
             type="button"
             className="theme-icon-btn"
             onClick={toggleTheme}
-            aria-label={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-            title={theme === 'light' ? 'Dark Mode' : 'Light Mode'}
+            aria-label={t(theme === 'light' ? 'Beralih ke mode gelap' : 'Beralih ke mode terang')}
+            title={t(theme === 'light' ? 'Mode gelap' : 'Mode terang')}
           >
             {theme === 'light' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
           </button>

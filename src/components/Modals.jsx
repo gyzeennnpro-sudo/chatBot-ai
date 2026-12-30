@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { CheckCircle2, KeyRound, Sparkles, X } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
+import { useLanguage } from '../context/LanguageContext';
 import { aiConfig, isAiConfigured } from '../lib/aiClient';
 import '../style/Modals.css';
 
-export default function Modals() {
+export default function Modals({ onOpenAiConversation }) {
   const {
     upgradeOpen,
     setUpgradeOpen,
@@ -16,6 +17,7 @@ export default function Modals() {
     envModalOpen,
     setEnvModalOpen,
   } = useAppState();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -31,7 +33,7 @@ export default function Modals() {
 
   return (
     <>
-      {/* Quick Practice Interactive Modal */}
+      {/* Modal Latihan Cepat */}
       {activePracticeModal && (
         <div
           className="modal-backdrop"
@@ -43,23 +45,23 @@ export default function Modals() {
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
-                <span className="modal-eyebrow">{activePracticeModal.duration}</span>
-                <h3 id="practice-modal-title">{activePracticeModal.title} Practice</h3>
+                <span className="modal-eyebrow">{t(activePracticeModal.duration)}</span>
+                <h3 id="practice-modal-title">{t(activePracticeModal.title)}</h3>
               </div>
               <button
                 type="button"
                 className="modal-close-btn"
                 onClick={() => setActivePracticeModal(null)}
-                aria-label="Close practice modal"
+                aria-label={t('Tutup jendela latihan')}
               >
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
 
-            <p className="modal-desc">{activePracticeModal.promptHint}</p>
+            <p className="modal-desc">{t(activePracticeModal.promptHint)}</p>
 
             <div className="modal-progress-box">
-              <span>Current Mastery</span>
+              <span>{t('Kemajuan Materi')}</span>
               <strong>{activePracticeModal.progress}%</strong>
             </div>
 
@@ -73,29 +75,30 @@ export default function Modals() {
                 }}
               >
                 <CheckCircle2 size={16} aria-hidden="true" />
-                <span>Complete Quick Drill (+5%)</span>
+                <span>{t('Tandai Selesai (+5%)')}</span>
               </button>
               <button
                 type="button"
                 className="modal-btn-primary"
                 onClick={() => {
-                  const prompt = activePracticeModal.samplePrompt;
+                  const prompt = t(activePracticeModal.samplePrompt);
                   setActivePracticeModal(null);
+                  onOpenAiConversation?.();
                   sendMessage(prompt, {
                     focusChatOnMobile: true,
-                    mode: activePracticeModal.id,
+                    mode: 'chat',
                   });
                 }}
               >
                 <Sparkles size={16} aria-hidden="true" />
-                <span>Practice with Kane AI</span>
+                <span>{t('Diskusikan dengan MediTalk')}</span>
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Upgrade Credits Modal */}
+      {/* Modal Penambahan Kredit */}
       {upgradeOpen && (
         <div
           className="modal-backdrop"
@@ -107,21 +110,21 @@ export default function Modals() {
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
-                <span className="modal-eyebrow">UI Preview Plan</span>
-                <h3 id="upgrade-modal-title">Add Learning Credits</h3>
+                <span className="modal-eyebrow">{t('Paket Pratinjau UI')}</span>
+                <h3 id="upgrade-modal-title">{t('Tambah Kredit Belajar')}</h3>
               </div>
               <button
                 type="button"
                 className="modal-close-btn"
                 onClick={() => setUpgradeOpen(false)}
-                aria-label="Close upgrade modal"
+                aria-label={t('Tutup jendela kredit')}
               >
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
 
             <p className="modal-desc">
-              Top up preview credits to test extended conversations with Kane AI Tutor and Smart Chat.
+              {t('Tambahkan kredit pratinjau untuk mencoba percakapan lebih panjang dengan Tutor AI MediTalk dan Obrolan Cerdas.')}
             </p>
 
             <div className="upgrade-packs">
@@ -130,23 +133,23 @@ export default function Modals() {
                 className="upgrade-pack-btn"
                 onClick={() => addCredits(300)}
               >
-                <strong>+300 Credits</strong>
-                <span>Standard Practice Pack</span>
+                <strong>{t('+300 kredit')}</strong>
+                <span>{t('Paket Latihan Standar')}</span>
               </button>
               <button
                 type="button"
                 className="upgrade-pack-btn is-highlighted"
                 onClick={() => addCredits(1000)}
               >
-                <strong>+1,000 Credits</strong>
-                <span>Unlimited Preview Fluency</span>
+                <strong>{t('+1.000 kredit')}</strong>
+                <span>{t('Pratinjau Kelancaran Tanpa Batas')}</span>
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* .env AI API Configuration Modal */}
+      {/* Modal Konfigurasi API AI (.env) */}
       {envModalOpen && (
         <div
           className="modal-backdrop"
@@ -159,20 +162,22 @@ export default function Modals() {
             <div className="modal-head">
               <div className="modal-title-icon">
                 <KeyRound size={18} color="#7c5dfa" aria-hidden="true" />
-                <h3 id="env-modal-title">AI API Environment (.env)</h3>
+                <h3 id="env-modal-title">{t('Konfigurasi API AI (.env)')}</h3>
               </div>
               <button
                 type="button"
                 className="modal-close-btn"
                 onClick={() => setEnvModalOpen(false)}
-                aria-label="Close environment modal"
+                aria-label={t('Tutup jendela konfigurasi')}
               >
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
 
             <p className="modal-desc">
-              This project is currently running in <strong>UI-only mode</strong>. When ready to connect a live AI model, add your key inside <code>.env</code> at the project root.
+              {t('Saat ini proyek berjalan dalam')} <strong>{t('mode tampilan saja')}</strong>.{' '}
+              {t('Untuk menghubungkan model AI, tambahkan kunci API ke file')} <code>.env</code>{' '}
+              {t('di folder utama proyek.')}
             </p>
 
             <div className="env-status-list">
@@ -187,7 +192,7 @@ export default function Modals() {
               <div className="env-row">
                 <span>VITE_AI_API_KEY</span>
                 <code className={isAiConfigured ? 'is-ok' : 'is-empty'}>
-                  {isAiConfigured ? 'Configured (hidden)' : 'Empty (UI Preview)'}
+                  {t(isAiConfigured ? 'Sudah diatur (disembunyikan)' : 'Kosong (pratinjau UI)')}
                 </code>
               </div>
             </div>
@@ -198,7 +203,7 @@ export default function Modals() {
                 className="modal-btn-primary"
                 onClick={() => setEnvModalOpen(false)}
               >
-                Got it
+                {t('Mengerti')}
               </button>
             </div>
           </div>

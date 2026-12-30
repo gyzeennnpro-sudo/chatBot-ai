@@ -9,10 +9,12 @@ import {
 import { requestAiTutorReply } from '../lib/aiClient';
 import { resolveModelKey } from '../config/aiModels';
 import { formatCurrentTime } from '../utils/chatSimulator';
+import { useLanguage } from './LanguageContext';
 
 const AppStateContext = createContext();
 
 export function AppStateProvider({ children }) {
+  const { language, t } = useLanguage();
   // Desktop mode supports split 'workspace' (all 3 panels) or focused single view
   const [desktopView, setDesktopView] = useState('workspace');
   // Mobile / focused screen tab: 'home' | 'tutor' | 'chat' | 'lessons' | 'profile'
@@ -27,7 +29,6 @@ export function AppStateProvider({ children }) {
     () => resolveModelKey(localStorage.getItem('kane-ai-model')),
   );
   const [isAiTyping, setIsAiTyping] = useState(false);
-  const [orbListening, setOrbListening] = useState(false);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [toast, setToast] = useState(null);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -78,7 +79,7 @@ export function AppStateProvider({ children }) {
 
       if (credits <= 0) {
         setUpgradeOpen(true);
-        showToast('Credits depleted. Upgrade to continue practicing.');
+        showToast(t('Kredit habis. Tingkatkan kredit untuk melanjutkan latihan.'));
         return false;
       }
 
@@ -117,12 +118,13 @@ export function AppStateProvider({ children }) {
         history,
         modelOverride: resolveModelKey(options.modelOverride || selectedAiModel),
         signal: options.signal,
+        language,
       });
 
       if (!result.ok) {
         setIsAiTyping(false);
         if (result.aborted) return;
-        showToast(result.message || 'AI request failed.');
+        showToast(result.message || t('Permintaan AI gagal.'));
         return;
       }
 
@@ -143,7 +145,7 @@ export function AppStateProvider({ children }) {
       }, 650);
       return true;
     },
-    [credits, desktopView, isAiTyping, messages, selectedAiModel, showToast],
+    [credits, desktopView, isAiTyping, language, messages, selectedAiModel, showToast, t],
   );
 
   const toggleMessageReaction = useCallback((msgId, reaction) => {
@@ -163,13 +165,14 @@ export function AppStateProvider({ children }) {
       const prevUser = [...messages.slice(0, targetIndex)].reverse().find((item) => item.sender === 'user');
       if (!prevUser) return;
       const result = await requestAiTutorReply({
-        prompt: 'Tolong buat ulang jawabanmu untuk pesan terakhir pengguna dengan gaya yang tetap ramah, singkat, dan dalam Bahasa Indonesia.',
+        prompt: t('Tolong buat ulang jawabanmu untuk pesan terakhir pengguna dengan gaya yang tetap ramah, singkat, dan dalam Bahasa Indonesia.'),
         mode: 'chat',
         history: messages.slice(0, targetIndex),
         modelOverride: resolveModelKey(selectedAiModel),
+        language,
       });
       if (!result.ok) {
-        showToast(result.message || 'AI request failed.');
+        showToast(result.message || t('Permintaan AI gagal.'));
         return;
       }
       setMessages((prev) =>
@@ -179,15 +182,15 @@ export function AppStateProvider({ children }) {
             : item,
         ),
       );
-      showToast('Response regenerated');
+      showToast(t('Respons berhasil dibuat ulang.'));
     },
-    [messages, selectedAiModel, showToast],
+    [language, messages, selectedAiModel, showToast, t],
   );
 
-  const resetConversation = useCallback(() => {
+  const resetConversation = useCallback(({ notify = false } = {}) => {
     setMessages([]);
-    showToast('Conversation cleared');
-  }, [showToast]);
+    if (notify) showToast(t('Percakapan dihapus.'));
+  }, [showToast, t]);
 
   const boostPracticeSkill = useCallback(
     (skillId) => {
@@ -202,9 +205,9 @@ export function AppStateProvider({ children }) {
         ...prev,
         completedMinutes: Math.min(prev.targetMinutes, prev.completedMinutes + 2),
       }));
-      showToast('+5% skill progress & +2 min daily goal!');
+      showToast(t('Kemajuan materi +5% & target harian +2 menit!'));
     },
-    [showToast],
+    [showToast, t],
   );
 
   const advanceCourse = useCallback(
@@ -216,9 +219,9 @@ export function AppStateProvider({ children }) {
             : course,
         ),
       );
-      showToast('Lesson progress saved');
+      showToast(t('Progres materi tersimpan.'));
     },
-    [showToast],
+    [showToast, t],
   );
 
   const markAllNotificationsRead = useCallback(() => {
@@ -229,9 +232,9 @@ export function AppStateProvider({ children }) {
     (amount) => {
       setCredits((prev) => prev + amount);
       setUpgradeOpen(false);
-      showToast(`+${amount} Credits added (UI preview)`);
+      showToast(t('+{amount} kredit ditambahkan (pratinjau UI).', { amount }));
     },
-    [showToast],
+    [showToast, t],
   );
 
   return (
@@ -251,8 +254,6 @@ export function AppStateProvider({ children }) {
         selectedAiModel,
         updateSelectedAiModel,
         isAiTyping,
-        orbListening,
-        setOrbListening,
         notifications,
         markAllNotificationsRead,
         sendMessage,
